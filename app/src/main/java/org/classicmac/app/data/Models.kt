@@ -45,7 +45,7 @@ fun deviceSupportsArm64(): Boolean = android.os.Build.SUPPORTED_64_BIT_ABIS.any 
 
 @Serializable
 enum class Speed(val label: String, val nativeValue: Int) {
-    NORMAL("1×", 1), DOUBLE("2×", 2), MAX("Макс.", 0)
+    NORMAL("1×", 1), DOUBLE("2×", 2), MAX("최대", 0)
 }
 
 @Serializable
@@ -53,7 +53,7 @@ enum class DiskFormat(val label: String) {
     @SerialName("400K") FLOPPY_400("400K"),
     @SerialName("800K") FLOPPY_800("800K"),
     @SerialName("HFV") HFV("HFV"),
-    @SerialName("HD") HARD_DISK("Жёсткий диск"),
+    @SerialName("HD") HARD_DISK("하드 디스크"),
     @SerialName("CD") CD("CD-ROM");
 
     fun supports(model: MacModel): Boolean = when (this) {
@@ -94,28 +94,28 @@ data class MachineProfile(
 /** TCG threading mode of the QEMU model (`-accel tcg,thread=…`). */
 @Serializable
 enum class QemuThreads(val label: String, val arg: String?) {
-    AUTO("По умолчанию QEMU", null),
-    SINGLE("Один поток", "single"),
-    MULTI("Несколько потоков (MTTCG)", "multi"),
+    AUTO("QEMU 기본값", null),
+    SINGLE("단일 스레드", "single"),
+    MULTI("멀티 스레드(MTTCG)", "multi"),
 }
 
 val QEMU_CACHE_CHOICES_MIB = listOf(0, 128, 256, 512, 1024, 2048)
 
-fun qemuCacheLabel(mib: Int): String = if (mib == 0) "По умолчанию QEMU" else "$mib МиБ"
+fun qemuCacheLabel(mib: Int): String = if (mib == 0) "QEMU 기본값" else "$mib MiB"
 
 @Serializable
 enum class ThemeChoice(val label: String) {
-    DARK("Тёмная"), LIGHT("Светлая"), SYSTEM("Как в системе")
+    DARK("어둡게"), LIGHT("밝게"), SYSTEM("시스템 설정")
 }
 
 @Serializable
 enum class MouseMode(val label: String) {
-    TRACKPAD("Трекпад"), DIRECT("Прямое касание")
+    TRACKPAD("트랙패드"), DIRECT("직접 터치")
 }
 
 @Serializable
 enum class ScreenScale(val label: String) {
-    INTEGER("Целые кратности"), WIDTH("По ширине")
+    INTEGER("정수 배율"), WIDTH("폭에 맞춤")
 }
 
 @Serializable

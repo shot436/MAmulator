@@ -61,7 +61,7 @@ internal fun MachinesScreen(profiles: List<MachineProfile>, model: ClassicMacVie
         if (model.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
         if (profiles.isEmpty()) {
             Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
-                Text("Создайте профиль и добавьте свой ROM и загрузочный диск.", style = MaterialTheme.typography.bodyLarge)
+                Text("프로필을 만들고 ROM과 부팅 디스크를 추가하세요.", style = MaterialTheme.typography.bodyLarge)
             }
         } else {
             LazyColumn(
@@ -77,17 +77,17 @@ internal fun MachinesScreen(profiles: List<MachineProfile>, model: ClassicMacVie
                             Text("${profile.model.label} · ${memoryLabel(profile.ram)} · ${profile.speed.label}")
                             Text(
                                 if (!profile.model.needsRom || (profile.rom != null && profile.model in profile.rom.models)) {
-                                    profile.disks.joinToString { it.label }.ifEmpty { "Диски отсутствуют" }
-                                } else "Нужен ROM",
+                                    profile.disks.joinToString { it.label }.ifEmpty { "디스크 없음" }
+                                } else "ROM 필요",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Button(onClick = { model.runProfile(profile) }, enabled = !model.busy) {
-                                    Text(if (resume) "Продолжить" else "Запустить")
+                                    Text(if (resume) "이어하기" else "시작")
                                 }
-                                TextButton(onClick = { model.edit(profile) }, enabled = !model.busy && !active) { Text("Изменить") }
-                                TextButton(onClick = { deleting = profile }, enabled = !model.busy && !active) { Text("Удалить") }
+                                TextButton(onClick = { model.edit(profile) }, enabled = !model.busy && !active) { Text("편집") }
+                                TextButton(onClick = { deleting = profile }, enabled = !model.busy && !active) { Text("삭제") }
                             }
                         }
                     }
@@ -99,15 +99,15 @@ internal fun MachinesScreen(profiles: List<MachineProfile>, model: ClassicMacVie
     deleting?.let { profile ->
         AlertDialog(
             onDismissRequest = { deleting = null },
-            title = { Text("Удалить ${profile.name}?") },
-            text = { Text("Профиль и его рабочие копии дисков будут удалены.") },
+            title = { Text("‘${profile.name}’ 삭제할까요?") },
+            text = { Text("프로필과 작업용 디스크 사본이 삭제됩니다.") },
             confirmButton = {
                 TextButton(onClick = {
                     deleting = null
                     model.deleteProfile(profile)
-                }) { Text("Удалить") }
+                }) { Text("삭제") }
             },
-            dismissButton = { TextButton(onClick = { deleting = null }) { Text("Отмена") } },
+            dismissButton = { TextButton(onClick = { deleting = null }) { Text("취소") } },
         )
     }
 }
@@ -146,28 +146,28 @@ internal fun MachineEditor(profile: MachineProfile, model: ClassicMacViewModel) 
             value = profile.name,
             onValueChange = { name -> model.changeDraft { it.copy(name = name.take(80)) } },
             modifier = Modifier.fillMaxWidth(),
-            label = { Text("Название") },
+            label = { Text("이름") },
             singleLine = true,
             enabled = !model.busy,
         )
 
-        Section("Конфигурация") {
-            ChoiceField("Модель", profile.model, MacModel.entries, { it.label }, !model.busy) { selected ->
+        Section("구성") {
+            ChoiceField("모델", profile.model, MacModel.entries, { it.label }, !model.busy) { selected ->
                 model.changeDraft { it.copy(model = selected, ram = selected.defaultRam) }
             }
-            ChoiceField("Память", profile.ram, profile.model.memory, ::memoryLabel, !model.busy) { ram ->
+            ChoiceField("메모리", profile.ram, profile.model.memory, ::memoryLabel, !model.busy) { ram ->
                 model.changeDraft { it.copy(ram = ram) }
             }
-            ChoiceField("Скорость", profile.speed, Speed.entries, { it.label }, !model.busy) { speed ->
+            ChoiceField("속도", profile.speed, Speed.entries, { it.label }, !model.busy) { speed ->
                 model.changeDraft { it.copy(speed = speed) }
             }
         }
 
         if (profile.model == MacModel.POWERMAC_QEMU) Section("QEMU") {
-            ChoiceField("Потоки TCG", profile.qemuThreads, QemuThreads.entries, { it.label }, !model.busy) { threads ->
+            ChoiceField("TCG 스레드", profile.qemuThreads, QemuThreads.entries, { it.label }, !model.busy) { threads ->
                 model.changeDraft { it.copy(qemuThreads = threads) }
             }
-            ChoiceField("Буфер TCG", profile.qemuCacheMib, QEMU_CACHE_CHOICES_MIB, ::qemuCacheLabel, !model.busy) { mib ->
+            ChoiceField("TCG 버퍼", profile.qemuCacheMib, QEMU_CACHE_CHOICES_MIB, ::qemuCacheLabel, !model.busy) { mib ->
                 model.changeDraft { it.copy(qemuCacheMib = mib) }
             }
         }
@@ -176,7 +176,7 @@ internal fun MachineEditor(profile: MachineProfile, model: ClassicMacViewModel) 
             val rom = profile.rom
             if (rom == null) {
                 Text(
-                    "ROM не выбран",
+                    "ROM이 선택되지 않음",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -189,7 +189,7 @@ internal fun MachineEditor(profile: MachineProfile, model: ClassicMacViewModel) 
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 if (profile.model !in rom.models) {
-                    Text("Этот ROM не подходит выбранной модели. Подходящие:", color = MaterialTheme.colorScheme.error)
+                    Text("이 ROM은 선택한 모델에 맞지 않습니다. 호환 모델:", color = MaterialTheme.colorScheme.error)
                     rom.models.forEach { suggested ->
                         OutlinedButton(
                             onClick = { model.changeDraft { it.copy(model = suggested, ram = suggested.defaultRam) } },
@@ -203,25 +203,25 @@ internal fun MachineEditor(profile: MachineProfile, model: ClassicMacViewModel) 
                 onClick = { romPicker.launch(arrayOf("*/*")) },
                 enabled = !model.busy,
                 modifier = Modifier.fillMaxWidth(),
-            ) { Text(if (rom == null) "Импортировать ROM" else "Заменить ROM") }
+            ) { Text(if (rom == null) "ROM 가져오기" else "ROM 교체") }
             TextButton(onClick = { showSha = !showSha }) {
-                Text(if (showSha) "Скрыть проверку SHA-256" else "Проверить SHA-256")
+                Text(if (showSha) "SHA-256 확인 숨기기" else "SHA-256 확인")
             }
             if (showSha) {
                 OutlinedTextField(
                     value = sha,
                     onValueChange = { sha = it.take(64) },
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Ожидаемый SHA-256 (необязательно)") },
+                    label = { Text("예상 SHA-256 (선택)") },
                     singleLine = true,
                 )
             }
         }
 
-        Section("Диски · ${profile.disks.size}/${profile.model.drives}") {
+        Section("디스크 · ${profile.disks.size}/${profile.model.drives}") {
             if (profile.disks.isEmpty()) {
                 Text(
-                    "Образов пока нет",
+                    "아직 이미지가 없습니다",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -250,33 +250,33 @@ internal fun MachineEditor(profile: MachineProfile, model: ClassicMacViewModel) 
                             }
                         },
                         enabled = !model.busy,
-                    ) { Icon(Icons.Filled.ArrowUpward, contentDescription = "Выше") }
+                    ) { Icon(Icons.Filled.ArrowUpward, contentDescription = "위로") }
                     IconButton(onClick = { model.removeDraftDisk(disk) }, enabled = !model.busy) {
-                        Icon(Icons.Filled.Delete, contentDescription = "Убрать")
+                        Icon(Icons.Filled.Delete, contentDescription = "제거")
                     }
                 }
             }
             if (profile.disks.size > profile.model.drives) {
-                Text("Модель поддерживает до ${profile.model.drives} дисков.", color = MaterialTheme.colorScheme.error)
+                Text("이 모델은 디스크를 최대 ${profile.model.drives}개까지 지원합니다.", color = MaterialTheme.colorScheme.error)
             }
             FilledTonalButton(
                 onClick = { diskPicker.launch(arrayOf("*/*")) },
                 enabled = !model.busy && profile.disks.size < profile.model.drives,
                 modifier = Modifier.fillMaxWidth(),
-            ) { Text("Импортировать образ") }
+            ) { Text("이미지 가져오기") }
             if (profile.model == MacModel.POWERMAC) {
                 Text(
-                    "SheepShaver: нужен PPC-ROM («Mac OS ROM», обычно 4 МиБ или CHRP-BOOT) и 64-битное устройство. " +
-                        "Поддерживается Mac OS 9.0–9.0.4; 9.1+ не запустится. Для установки вставьте CD-образ .iso первым в списке.",
+                    "SheepShaver: PPC ROM(‘Mac OS ROM’, 보통 4 MiB 또는 CHRP-BOOT)과 64비트 기기가 필요합니다. " +
+                        "Mac OS 9.0–9.0.4를 지원하며 9.1+는 실행되지 않습니다. 설치하려면 .iso CD 이미지를 목록 맨 위에 넣으세요.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             if (profile.model == MacModel.POWERMAC_QEMU) {
                 Text(
-                    "QEMU (mac99, G4): ROM не нужен, годятся Mac OS 9.1–9.2.2 и 9.0.x. Нужно 64-битное устройство. " +
-                        "До 4 дисков; CD-образ (.iso) вставьте до запуска, после установки уберите его. " +
-                        "Образы .dc42 не поддерживаются. Мышь — только относительная (режим «Трекпад»), звука нет.",
+                    "QEMU(mac99, G4): ROM이 필요 없으며 Mac OS 9.1–9.2.2와 9.0.x에 사용할 수 있습니다. 64비트 기기가 필요합니다. " +
+                        "디스크 최대 4개, CD 이미지(.iso)는 시작 전에 넣고 설치 후에는 빼세요. " +
+                        ".dc42 이미지는 지원하지 않습니다. 마우스는 상대 모드(‘트랙패드’)만 지원하며 소리는 없습니다.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -286,10 +286,10 @@ internal fun MachineEditor(profile: MachineProfile, model: ClassicMacViewModel) 
                     onClick = model::createDraftHardDisk,
                     enabled = !model.busy && profile.disks.size < profile.model.drives,
                     modifier = Modifier.fillMaxWidth(),
-                ) { Text(if (profile.model.isPowerPc) "Создать жёсткий диск · 2 ГиБ" else "Создать жёсткий диск · 256 МиБ") }
+                ) { Text(if (profile.model.isPowerPc) "하드 디스크 만들기 · 2 GiB" else "하드 디스크 만들기 · 256 MiB") }
                 if (profile.disks.any { it.format == DiskFormat.CD }) {
                     Text(
-                        "Для установки переместите CD на первое место.",
+                        "설치하려면 CD를 맨 위로 옮기세요.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -299,7 +299,7 @@ internal fun MachineEditor(profile: MachineProfile, model: ClassicMacViewModel) 
     }
 }
 
-internal fun memoryLabel(kib: Int): String = if (kib < 1024) "$kib КиБ" else "${kib / 1024} МиБ"
+internal fun memoryLabel(kib: Int): String = if (kib < 1024) "$kib KiB" else "${kib / 1024} MiB"
 
 @Composable
 internal fun <T> ChoiceField(

@@ -108,7 +108,7 @@ internal class MacSurfaceView(context: Context, private val format: FrameFormat)
         renderMode = RENDERMODE_WHEN_DIRTY
         isFocusable = true
         isFocusableInTouchMode = true
-        contentDescription = "Экран Macintosh"
+        contentDescription = "Macintosh 화면"
     }
 
     fun display(settings: AppSettings, play: Boolean) {

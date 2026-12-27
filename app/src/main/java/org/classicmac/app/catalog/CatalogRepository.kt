@@ -49,12 +49,12 @@ internal class CatalogRepository(private val context: Context) {
     }
 
     suspend fun fetch(url: String): CatalogManifest {
-        val requestUrl = requireNotNull(url.toHttpUrlOrNull()?.takeIf(::isHttps)) { "Укажите HTTPS-адрес манифеста." }
+        val requestUrl = requireNotNull(url.toHttpUrlOrNull()?.takeIf(::isHttps)) { "HTTPS 매니페스트 주소를 입력하세요." }
         val generation = CatalogFiles.epoch()
         val request = Request.Builder().url(requestUrl).build()
         val data = CatalogNetwork.open(request, ::isHttps).use { response ->
-            if (!response.isSuccessful) throw IOException("Манифест недоступен (HTTP ${response.code}).")
-            val body = response.body ?: throw IOException("Ответ с манифестом пуст.")
+            if (!response.isSuccessful) throw IOException("매니페스트를 사용할 수 없습니다(HTTP ${response.code}).")
+            val body = response.body ?: throw IOException("매니페스트 응답이 비어 있습니다.")
             val buffer = ByteArrayOutputStream()
             body.byteStream().copyLimited(buffer, MAX_MANIFEST)
             buffer.toByteArray()
@@ -75,7 +75,7 @@ internal class CatalogRepository(private val context: Context) {
     }
 
     fun enqueue(entry: CatalogEntry) {
-        check(entry.available) { "Для образа нужны URL и SHA-256." }
+        check(entry.available) { "이미지에는 URL과 SHA-256이 필요합니다." }
         val request = OneTimeWorkRequestBuilder<DiskDownloadWorker>()
             .setInputData(workDataOf(
                 "url" to entry.url,
@@ -99,12 +99,12 @@ internal class CatalogRepository(private val context: Context) {
         entry.available && CatalogFiles.image(context, entry.sha256).let { it.isFile && it.length() == entry.size }
 
     suspend fun <T> useImage(entry: CatalogEntry, action: (File) -> T): T = CatalogFiles.lock.withLock {
-        check(entry.available) { "Запись ещё не проверена." }
+        check(entry.available) { "아직 확인되지 않은 항목입니다." }
         val file = CatalogFiles.image(context, entry.sha256)
-        check(file.isFile && file.length() == entry.size) { "Скачайте образ заново." }
+        check(file.isFile && file.length() == entry.size) { "이미지를 다시 다운로드하세요." }
         if (!file.sha256().equals(entry.sha256, ignoreCase = true)) {
             file.delete()
-            throw IOException("SHA-256 скачанного образа не совпадает с манифестом.")
+            throw IOException("다운로드한 이미지의 SHA-256이 매니페스트와 다릅니다.")
         }
         action(file)
     }
@@ -145,13 +145,13 @@ internal object CatalogFiles {
         downloadLocks[(hash.hashCode() and Int.MAX_VALUE) % downloadLocks.size].withLock { action() }
 
     suspend fun <T> current(epoch: Long, action: () -> T): T = lock.withLock {
-        if (epoch != generation) throw IOException("Кэш каталога был очищен.")
+        if (epoch != generation) throw IOException("카탈로그 캐시가 지워졌습니다.")
         action()
     }
 
     suspend fun clear(context: Context) = lock.withLock {
         generation++
-        check(directory(context).deleteRecursively()) { "Не удалось очистить кэш каталога." }
+        check(directory(context).deleteRecursively()) { "카탈로그 캐시를 지우지 못했습니다." }
     }
 }
 
@@ -166,17 +166,17 @@ internal object CatalogNetwork {
     fun open(initial: Request, allowed: (HttpUrl) -> Boolean): Response {
         var request = initial
         repeat(8) {
-            if (!allowed(request.url)) throw CatalogDownloadException("Ссылка ведёт за пределы разрешённых источников.")
+            if (!allowed(request.url)) throw CatalogDownloadException("링크가 허용된 출처를 벗어납니다.")
             val response = client.newCall(request).execute()
             if (!response.isRedirect) return response
             response.use {
                 val location = it.header("Location")
                 val redirect = location?.let(request.url::resolve)
-                    ?: throw CatalogDownloadException("Архив вернул неверный адрес файла.")
+                    ?: throw CatalogDownloadException("아카이브가 잘못된 파일 주소를 반환했습니다.")
                 request = request.newBuilder().url(redirect).build()
             }
         }
-        throw CatalogDownloadException("Слишком много перенаправлений.")
+        throw CatalogDownloadException("리디렉션이 너무 많습니다.")
     }
 }
 

@@ -14,9 +14,9 @@ import org.classicmac.app.data.sha256Pattern
 @Serializable
 internal data class CatalogManifest(val version: Int, val entries: List<CatalogEntry>) {
     fun validated(): CatalogManifest {
-        require(version == 1) { "Неподдерживаемая версия манифеста." }
+        require(version == 1) { "지원하지 않는 매니페스트 버전입니다." }
         require(entries.size <= 2000 && entries.map { it.id }.toSet().size == entries.size) {
-            "В манифесте слишком много записей или есть повторяющиеся ID."
+            "매니페스트에 항목이 너무 많거나 중복된 ID가 있습니다."
         }
         entries.forEach { it.validate() }
         return this
@@ -25,9 +25,9 @@ internal data class CatalogManifest(val version: Int, val entries: List<CatalogE
 
 @Serializable
 internal enum class CatalogType(val label: String) {
-    @SerialName("system") SYSTEM("Система"),
-    @SerialName("application") APPLICATION("Программы"),
-    @SerialName("tour") TOUR("Обучение")
+    @SerialName("system") SYSTEM("시스템"),
+    @SerialName("application") APPLICATION("프로그램"),
+    @SerialName("tour") TOUR("튜토리얼")
 }
 
 @Serializable
@@ -61,10 +61,10 @@ internal data class CatalogEntry(
             models.any { it.memory.last() >= minimumRamKiB } &&
             size in 1536..maximum && minimumRamKiB in 0..65536 &&
             tags.size <= 16 && tags.all { it.isNotBlank() && it.length <= 64 }
-        ) { "Некорректные данные записи «$title»." }
+        ) { "‘$title’ 항목의 데이터가 올바르지 않습니다." }
         require((url == "TODO" || parseArchiveUrl(url) != null) &&
             (sha256 == "TODO" || sha256Pattern.matches(sha256)) && parseArchiveUrl(source) != null
-        ) { "Проверьте адреса и SHA-256 записи «$title»." }
+        ) { "‘$title’ 항목의 주소와 SHA-256을 확인하세요." }
     }
 }
 

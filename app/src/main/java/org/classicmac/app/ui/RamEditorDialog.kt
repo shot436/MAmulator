@@ -71,7 +71,7 @@ internal fun RamEditorDialog(ramBytes: Int, close: () -> Unit) {
 
     AlertDialog(
         onDismissRequest = { if (!busy) close() },
-        title = { Text("Гостевая RAM") },
+        title = { Text("게스트 RAM") },
         text = {
             Column(
                 Modifier.heightIn(max = 460.dp).verticalScroll(rememberScrollState()),
@@ -89,7 +89,7 @@ internal fun RamEditorDialog(ramBytes: Int, close: () -> Unit) {
                             result = null
                         },
                         modifier = Modifier.weight(1f),
-                        label = { Text("Адрес в HEX") },
+                        label = { Text("HEX 주소") },
                         supportingText = { Text("000000–${ramAddressLabel(ramBytes - 1)}") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii),
                         singleLine = true,
@@ -100,7 +100,7 @@ internal fun RamEditorDialog(ramBytes: Int, close: () -> Unit) {
                         onClick = { offset?.let(::load) },
                         enabled = !busy && offset != null,
                         modifier = Modifier.padding(top = 8.dp),
-                    ) { Text("Считать") }
+                    ) { Text("읽기") }
                 }
 
                 if (snapshot != null) {
@@ -130,21 +130,21 @@ internal fun RamEditorDialog(ramBytes: Int, close: () -> Unit) {
                                 load(address)
                             },
                             enabled = !busy && snapshot.offset > 0,
-                        ) { Text("← Назад") }
+                        ) { Text("← 이전") }
                         TextButton(
                             onClick = {
                                 addressText = ramAddressLabel(next)
                                 load(next)
                             },
                             enabled = !busy && next < ramBytes,
-                        ) { Text("Дальше →") }
+                        ) { Text("다음 →") }
                     }
                     OutlinedTextField(
                         value = patchText,
                         onValueChange = { patchText = it.take(256) },
                         modifier = Modifier.fillMaxWidth(),
-                        label = { Text("Новые байты в HEX") },
-                        supportingText = { Text("Например, DE AD BE EF · до ${snapshot.bytes.size} байт") },
+                        label = { Text("새 바이트(HEX)") },
+                        supportingText = { Text("예: DE AD BE EF · 최대 ${snapshot.bytes.size}바이트") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii),
                         maxLines = 3,
                         enabled = !busy,
@@ -154,10 +154,10 @@ internal fun RamEditorDialog(ramBytes: Int, close: () -> Unit) {
 
                 result?.let { outcome ->
                     val message = when (outcome) {
-                        MachineCore.RAM_PATCHED -> "Байты записаны."
-                        MachineCore.RAM_CHANGED -> "Байты изменились. Считайте адрес снова."
-                        MachineCore.RAM_OUT_OF_RANGE -> "Запись выходит за пределы RAM."
-                        else -> "Гостевая память сейчас недоступна."
+                        MachineCore.RAM_PATCHED -> "바이트를 썼습니다."
+                        MachineCore.RAM_CHANGED -> "바이트가 바뀌었습니다. 주소를 다시 읽어 주세요."
+                        MachineCore.RAM_OUT_OF_RANGE -> "쓰기 범위가 RAM을 벗어납니다."
+                        else -> "지금은 게스트 메모리에 접근할 수 없습니다."
                     }
                     Text(
                         message,
@@ -202,9 +202,9 @@ internal fun RamEditorDialog(ramBytes: Int, close: () -> Unit) {
                     }
                 },
                 enabled = !busy && patchFits,
-            ) { Text("Записать") }
+            ) { Text("쓰기") }
         },
-        dismissButton = { TextButton(onClick = close, enabled = !busy) { Text("Закрыть") } },
+        dismissButton = { TextButton(onClick = close, enabled = !busy) { Text("닫기") } },
     )
 }
 

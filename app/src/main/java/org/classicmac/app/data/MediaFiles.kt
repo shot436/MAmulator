@@ -40,13 +40,13 @@ class MediaFiles(private val context: Context) {
     fun importRom(uri: Uri, expectedSha256: String = ""): RomRef {
         val label = displayName(uri, "Macintosh ROM")
         val expected = expectedSha256.trim()
-        require(expected.isEmpty() || sha256Pattern.matches(expected)) { "Введите SHA-256 из 64 шестнадцатеричных символов." }
+        require(expected.isEmpty() || sha256Pattern.matches(expected)) { "64자리 16진수 SHA-256을 입력하세요." }
         val data = open(uri).use { input ->
             java.io.ByteArrayOutputStream().apply { input.copyLimited(this, PPC_ROM_MAX_SIZE.toLong()) }.toByteArray()
         }
         val models = romModels(data)
         val sha = MessageDigest.getInstance("SHA-256").digest(data).hex()
-        require(expected.isEmpty() || sha.equals(expected, ignoreCase = true)) { "SHA-256 ROM не совпадает с указанным." }
+        require(expected.isEmpty() || sha.equals(expected, ignoreCase = true)) { "ROM의 SHA-256이 입력한 값과 다릅니다." }
         val rom = RomRef(label, data.size, sha, models)
         val target = romFile(rom)
         roms.mkdirs()
@@ -54,7 +54,7 @@ class MediaFiles(private val context: Context) {
             val temp = File.createTempFile("rom-", ".tmp", roms)
             try {
                 temp.outputStream().use { it.write(data) }
-                check(temp.sha256() == sha) { "Ошибка записи ROM." }
+                check(temp.sha256() == sha) { "ROM을 쓰는 중 오류가 발생했습니다." }
                 temp.replace(target)
             } finally {
                 temp.delete()
@@ -65,21 +65,21 @@ class MediaFiles(private val context: Context) {
 
     fun verifyRom(rom: RomRef): File {
         val file = romFile(rom)
-        require(file.isFile) { "ROM не найден. Импортируйте его снова." }
+        require(file.isFile) { "ROM을 찾을 수 없습니다. 다시 가져오세요." }
         require(file.length() == rom.size.toLong() && file.sha256() == rom.sha256) {
-            "Размер или SHA-256 ROM изменился. Импортируйте исправный файл."
+            "ROM 크기나 SHA-256이 바뀌었습니다. 올바른 파일을 다시 가져오세요."
         }
         return file
     }
 
     fun importDisk(uri: Uri, model: MacModel): DiskRef {
-        val label = displayName(uri, "Диск Macintosh.img")
+        val label = displayName(uri, "Macintosh 디스크.img")
         val extension = label.substringAfterLast('.', "").lowercase(Locale.ROOT)
         val quadra = model.hasHardDrives
         val limit = if (model.isPowerPc) MAX_POWERMAC_IMAGE_SIZE else MAX_QUADRA_IMAGE_SIZE
         require(extension in images || (quadra && extension in quadraImages)) {
-            if (quadra) "Выберите образ .iso, .toast, .hda, .dsk, .img, .hfv или .dc42."
-            else "Выберите образ .dsk, .img, .hfv или .dc42."
+            if (quadra) ".iso, .toast, .hda, .dsk, .img, .hfv 또는 .dc42 이미지를 선택하세요."
+            else ".dsk, .img, .hfv 또는 .dc42 이미지를 선택하세요."
         }
         return open(uri).use { importDisk(it, label, extension, quadra = quadra, limit = if (quadra) limit else MAX_IMAGE_SIZE) }
     }
@@ -87,7 +87,7 @@ class MediaFiles(private val context: Context) {
     fun createHardDisk(model: MacModel = MacModel.QUADRA): DiskRef {
         disks.mkdirs()
         val mib = if (model.isPowerPc) POWERMAC_DISK_MIB else EMPTY_DISK_MIB
-        val disk = DiskRef("${UUID.randomUUID()}.hfv", "Жёсткий диск · $mib МиБ", DiskFormat.HARD_DISK)
+        val disk = DiskRef("${UUID.randomUUID()}.hfv", "하드 디스크 · $mib MiB", DiskFormat.HARD_DISK)
         val temp = File.createTempFile("disk-", ".tmp", disks)
         try {
             RandomAccessFile(temp, "rw").use { it.setLength(mib * 1024 * 1024) }
@@ -110,7 +110,7 @@ class MediaFiles(private val context: Context) {
     }
 
     fun diskFile(disk: DiskRef): File {
-        require(disk.file.matches(Regex("[0-9a-f-]{36}\\.(dsk|img|hfv|dc42|iso|toast|hda)"))) { "Повреждена ссылка на образ." }
+        require(disk.file.matches(Regex("[0-9a-f-]{36}\\.(dsk|img|hfv|dc42|iso|toast|hda)"))) { "이미지 참조가 손상되었습니다." }
         return File(disks, disk.file)
     }
 
@@ -119,7 +119,7 @@ class MediaFiles(private val context: Context) {
     }
 
     private fun romFile(rom: RomRef): File {
-        require(sha256Pattern.matches(rom.sha256)) { "Повреждена ссылка на ROM." }
+        require(sha256Pattern.matches(rom.sha256)) { "ROM 참조가 손상되었습니다." }
         return File(roms, "${rom.sha256}.rom")
     }
 
@@ -137,7 +137,7 @@ class MediaFiles(private val context: Context) {
             val optical = extension in opticalImages
             temp.outputStream().use { input.copyLimited(it, limit) }
             val format = identifyDisk(temp, quadra, optical, limit)
-            require(expected == null || format == expected) { "Формат образа отличается от манифеста." }
+            require(expected == null || format == expected) { "이미지 형식이 매니페스트와 다릅니다." }
             val disk = DiskRef("${UUID.randomUUID()}.$extension", label.take(160), format)
             temp.replace(diskFile(disk))
             return disk
@@ -147,7 +147,7 @@ class MediaFiles(private val context: Context) {
     }
 
     private fun open(uri: Uri): InputStream =
-        context.contentResolver.openInputStream(uri) ?: throw IOException("Не удалось прочитать выбранный файл.")
+        context.contentResolver.openInputStream(uri) ?: throw IOException("선택한 파일을 읽을 수 없습니다.")
 
     private fun displayName(uri: Uri, fallback: String): String =
         context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
@@ -173,13 +173,13 @@ private fun isPowerMacRom(data: ByteArray): Boolean {
 internal fun romModels(data: ByteArray): List<MacModel> {
     if (isPowerMacRom(data)) return listOf(MacModel.POWERMAC)
     require(data.size in setOf(65536, 131072, 262144, QUADRA_ROM_SIZE)) {
-        "Поддерживаются ROM 64, 128, 256 КиБ, 1 МиБ и PPC-ROM (4 МиБ или CHRP-BOOT)."
+        "지원되는 ROM: 64, 128, 256 KiB, 1 MiB 및 PPC ROM(4 MiB 또는 CHRP-BOOT)."
     }
     val buffer = ByteBuffer.wrap(data)
     val checksum = buffer.int.toLong() and 0xffff_ffffL
     var sum = 0L
     while (buffer.hasRemaining()) sum += buffer.short.toInt() and 0xffff
-    require(checksum == (sum and 0xffff_ffffL)) { "Контрольная сумма ROM Macintosh не совпадает. Проверьте дамп." }
+    require(checksum == (sum and 0xffff_ffffL)) { "Macintosh ROM 체크섬이 맞지 않습니다. 덤프를 확인하세요." }
     // Mini vMac 37.03 emits these values in CNFUDOSG.h for the supported variants.
     return when {
         data.size == 65536 && checksum in setOf(0x28ba61ceL, 0x28ba4e50L) ->
@@ -189,7 +189,7 @@ internal fun romModels(data: ByteArray): List<MacModel> {
         data.size == 262144 && checksum == 0xb2e362a8L -> listOf(MacModel.SE)
         data.size == QUADRA_ROM_SIZE && checksum in quadraRomChecksums && buffer.getShort(8).toInt() == 0x067c ->
             listOf(MacModel.QUADRA)
-        else -> throw IllegalArgumentException("Ревизия ROM не поддерживается.")
+        else -> throw IllegalArgumentException("지원하지 않는 ROM 리비전입니다.")
     }
 }
 
@@ -200,7 +200,7 @@ internal fun identifyDisk(
     limit: Long = if (quadra) MAX_POWERMAC_IMAGE_SIZE else MAX_IMAGE_SIZE,
 ): DiskFormat {
     val bytes = file.length()
-    require(bytes in 1536..limit) { "Размер образа выходит за допустимый диапазон." }
+    require(bytes in 1536..limit) { "이미지 크기가 허용 범위를 벗어납니다." }
     val dataSize = RandomAccessFile(file, "r").use { disk ->
         disk.seek(64)
         val size = disk.readInt().toLong() and 0xffff_ffffL
@@ -210,16 +210,16 @@ internal fun identifyDisk(
             size >= 1536 && size % 512 == 0L && 84 + size + tags == bytes &&
             (tags == 0L || tags == (size / 512) * 12L)
         val sector = if (optical) 2048 else 512
-        require(dc42 || bytes % sector == 0L) { "Некорректный заголовок или размер образа Macintosh." }
+        require(dc42 || bytes % sector == 0L) { "Macintosh 이미지 헤더 또는 크기가 올바르지 않습니다." }
         val offset = if (dc42) 84L else 0L
         val length = if (dc42) size else bytes
         require(
             disk.hasMacVolume(offset, quadra) ||
                 (quadra && disk.hasAppleHfsPartition(offset, length)),
         ) {
-            if (optical) "В CD-образе не найден том Macintosh. Выберите несжатый образ установочного CD."
-            else if (quadra) "В образе не найден том Macintosh HFS или HFS+."
-            else "В образе не найден том Macintosh HFS или MFS."
+            if (optical) "CD 이미지에서 Macintosh 볼륨을 찾을 수 없습니다. 압축되지 않은 설치 CD 이미지를 선택하세요."
+            else if (quadra) "이미지에서 Macintosh HFS 또는 HFS+ 볼륨을 찾을 수 없습니다."
+            else "이미지에서 Macintosh HFS 또는 MFS 볼륨을 찾을 수 없습니다."
         }
         length
     }
@@ -270,7 +270,7 @@ internal fun InputStream.copyLimited(
         val count = read(buffer)
         if (count == -1) return total
         total += count
-        require(total <= maximum) { "Файл превышает допустимый размер." }
+        require(total <= maximum) { "파일이 허용 크기를 초과합니다." }
         output.write(buffer, 0, count)
         onProgress(total)
     }

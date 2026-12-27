@@ -56,9 +56,9 @@ import org.classicmac.app.R
 import org.classicmac.app.data.ThemeChoice
 
 private enum class HomeTab(val title: String, val icon: ImageVector) {
-    MACHINES("Мои машины", Icons.Filled.Computer),
-    CATALOG("Каталог", Icons.Filled.Download),
-    SETTINGS("Настройки", Icons.Filled.Settings),
+    MACHINES("내 머신", Icons.Filled.Computer),
+    CATALOG("카탈로그", Icons.Filled.Download),
+    SETTINGS("설정", Icons.Filled.Settings),
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -130,18 +130,18 @@ internal fun ClassicMacApp(activity: MainActivity, model: ClassicMacViewModel, r
             topBar = {
                 when {
                     editor != null -> TopAppBar(
-                        title = { Text(if (profiles.any { it.id == editor.id }) "Изменить машину" else "Новая машина") },
-                        navigationIcon = { TextButton(model::closeEditor, enabled = !model.busy) { Text("Назад") } },
+                        title = { Text(if (profiles.any { it.id == editor.id }) "머신 편집" else "새 머신") },
+                        navigationIcon = { TextButton(model::closeEditor, enabled = !model.busy) { Text("뒤로") } },
                         actions = {
                             TextButton(
                                 onClick = model::saveDraft,
                                 enabled = !model.busy && editor.name.isNotBlank() && editor.disks.size <= editor.model.drives,
-                            ) { Text("Сохранить") }
+                            ) { Text("저장") }
                         },
                     )
                     !showMac && running != null -> TopAppBar(
                         title = { Text(tab.title) },
-                        actions = { TextButton(model::returnToMachine) { Text("К машине") } },
+                        actions = { TextButton(model::returnToMachine) { Text("머신으로") } },
                     )
                 }
             },
@@ -164,7 +164,7 @@ internal fun ClassicMacApp(activity: MainActivity, model: ClassicMacViewModel, r
                     ExtendedFloatingActionButton(
                         onClick = { model.edit() },
                         icon = { Icon(Icons.Filled.Add, contentDescription = null) },
-                        text = { Text("Новая машина") },
+                        text = { Text("새 머신") },
                     )
                 }
             },
@@ -194,17 +194,17 @@ internal fun ClassicMacApp(activity: MainActivity, model: ClassicMacViewModel, r
         if (model.ready && !settings.onboarded && editor == null && running == null) {
             AlertDialog(
                 onDismissRequest = { model.changeSettings { it.copy(onboarded = true) } },
-                title = { Text("Нужен свой ROM") },
-                text = { Text("Импортируйте ROM вашего Macintosh и добавьте образ загрузочного диска в профиль машины.") },
+                title = { Text("ROM이 필요합니다") },
+                text = { Text("Macintosh ROM을 가져오고 머신 프로필에 부팅 디스크 이미지를 추가하세요.") },
                 confirmButton = {
                     Button(onClick = {
                         model.changeSettings { it.copy(onboarded = true) }
                         tab = HomeTab.MACHINES
                         model.edit()
-                    }) { Text("Создать машину") }
+                    }) { Text("머신 만들기") }
                 },
                 dismissButton = {
-                    TextButton(onClick = { model.changeSettings { it.copy(onboarded = true) } }) { Text("Позже") }
+                    TextButton(onClick = { model.changeSettings { it.copy(onboarded = true) } }) { Text("나중에") }
                 },
             )
         }

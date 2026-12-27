@@ -14,7 +14,7 @@ internal suspend fun playMacAudio() {
     val channel = AudioFormat.CHANNEL_OUT_MONO
     val encoding = AudioFormat.ENCODING_PCM_16BIT
     val minimum = AudioTrack.getMinBufferSize(sampleRate, channel, encoding)
-    check(minimum > 0) { "Android не поддерживает аудиоформат эмулятора." }
+    check(minimum > 0) { "Android가 에뮬레이터의 오디오 형식을 지원하지 않습니다." }
     val output = AudioTrack.Builder()
         .setAudioAttributes(
             AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME)
@@ -28,7 +28,7 @@ internal suspend fun playMacAudio() {
         .setTransferMode(AudioTrack.MODE_STREAM)
         .build()
     try {
-        check(output.state == AudioTrack.STATE_INITIALIZED) { "Не удалось открыть аудиовыход." }
+        check(output.state == AudioTrack.STATE_INITIALIZED) { "오디오 출력을 열지 못했습니다." }
         val samples = ShortArray(1024)
         output.play()
         while (currentCoroutineContext().isActive) {
@@ -40,7 +40,7 @@ internal suspend fun playMacAudio() {
             var offset = 0
             while (offset < count && currentCoroutineContext().isActive) {
                 val written = output.write(samples, offset, count - offset, AudioTrack.WRITE_BLOCKING)
-                check(written > 0) { "Ошибка вывода звука ($written)." }
+                check(written > 0) { "소리 출력 오류($written)." }
                 offset += written
             }
         }

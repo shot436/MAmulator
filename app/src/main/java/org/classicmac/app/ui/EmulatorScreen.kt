@@ -118,29 +118,29 @@ internal fun EmulatorScreen(
                     onClick = { activity.emulatorSurface?.showKeyboard() },
                     enabled = playing,
                     modifier = Modifier.size(40.dp),
-                ) { Icon(Icons.Filled.Keyboard, contentDescription = "Клавиатура") }
+                ) { Icon(Icons.Filled.Keyboard, contentDescription = "키보드") }
                 TextButton(
                     onClick = { keys = !keys },
                     contentPadding = PaddingValues(horizontal = 8.dp),
-                ) { Text("Клавиши") }
+                ) { Text("키") }
                 Box {
                     IconButton(
                         onClick = { menu = true },
                         enabled = !model.busy,
                         modifier = Modifier.size(40.dp),
-                    ) { Icon(Icons.Filled.MoreVert, contentDescription = "Меню") }
+                    ) { Icon(Icons.Filled.MoreVert, contentDescription = "메뉴") }
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                        MenuAction(if (running.manualPause) "Продолжить" else "Пауза") { menu = false; model.togglePause() }
-                        MenuAction("Скорость · ${running.profile.speed.label}") { menu = false; dialog = MachineDialog.SPEED }
-                        MenuAction("Диски") { menu = false; dialog = MachineDialog.DISKS }
-                        MenuAction("Каталог образов") { menu = false; showCatalog() }
-                        MenuAction("Масштаб и мышь") { menu = false; dialog = MachineDialog.DISPLAY }
-                        MenuAction("Гостевая RAM") { menu = false; dialog = MachineDialog.RAM }
-                        MenuAction("Повернуть экран") { menu = false; rotate() }
-                        MenuAction("Перезапуск") { menu = false; dialog = MachineDialog.RESTART }
-                        MenuAction("Выключить") { menu = false; dialog = MachineDialog.STOP }
+                        MenuAction(if (running.manualPause) "이어하기" else "일시정지") { menu = false; model.togglePause() }
+                        MenuAction("속도 · ${running.profile.speed.label}") { menu = false; dialog = MachineDialog.SPEED }
+                        MenuAction("디스크") { menu = false; dialog = MachineDialog.DISKS }
+                        MenuAction("이미지 카탈로그") { menu = false; showCatalog() }
+                        MenuAction("배율 및 마우스") { menu = false; dialog = MachineDialog.DISPLAY }
+                        MenuAction("게스트 RAM") { menu = false; dialog = MachineDialog.RAM }
+                        MenuAction("화면 회전") { menu = false; rotate() }
+                        MenuAction("재시작") { menu = false; dialog = MachineDialog.RESTART }
+                        MenuAction("종료") { menu = false; dialog = MachineDialog.STOP }
                         if (running.profile.model.supportsSnapshots) {
-                            MenuAction("Сохранить и выйти") { menu = false; model.stopMachine(save = true) }
+                            MenuAction("저장 후 종료") { menu = false; model.stopMachine(save = true) }
                         }
                     }
                 }
@@ -160,7 +160,7 @@ internal fun EmulatorScreen(
             }
             if (running.manualPause) {
                 TextButton(onClick = model::togglePause, modifier = Modifier.align(Alignment.Center)) {
-                    Text("Продолжить", color = Color.White)
+                    Text("이어하기", color = Color.White)
                 }
             }
         }
@@ -170,7 +170,7 @@ internal fun EmulatorScreen(
     when (dialog) {
         MachineDialog.SPEED -> AlertDialog(
             onDismissRequest = { dialog = null },
-            title = { Text("Скорость") },
+            title = { Text("속도") },
             text = {
                 Column {
                     Speed.entries.forEach { speed ->
@@ -180,28 +180,28 @@ internal fun EmulatorScreen(
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { dialog = null }) { Text("Готово") } },
+            confirmButton = { TextButton(onClick = { dialog = null }) { Text("완료") } },
         )
         MachineDialog.DISKS -> AlertDialog(
             onDismissRequest = { dialog = null },
-            title = { Text("Диски") },
+            title = { Text("디스크") },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    if (running.profile.disks.isEmpty()) Text("Добавьте образ диска Macintosh.")
+                    if (running.profile.disks.isEmpty()) Text("Macintosh 디스크 이미지를 추가하세요.")
                     running.profile.disks.forEach { disk ->
                         val slot = running.slots.indexOf(disk)
                         Text(disk.label, style = MaterialTheme.typography.bodyMedium)
                         if (running.profile.model.supportsLiveMedia) Row {
                             if (slot >= 0) {
-                                TextButton(onClick = { model.ejectDisk(slot) }, enabled = !model.busy) { Text("Извлечь") }
+                                TextButton(onClick = { model.ejectDisk(slot) }, enabled = !model.busy) { Text("꺼내기") }
                             } else {
-                                TextButton(onClick = { model.reinsertDisk(disk) }, enabled = !model.busy) { Text("Вставить") }
-                                TextButton(onClick = { model.forgetDisk(disk) }, enabled = !model.busy) { Text("Убрать из профиля") }
+                                TextButton(onClick = { model.reinsertDisk(disk) }, enabled = !model.busy) { Text("넣기") }
+                                TextButton(onClick = { model.forgetDisk(disk) }, enabled = !model.busy) { Text("프로필에서 제거") }
                             }
                         }
                     }
                     if (!running.profile.model.supportsLiveMedia) {
-                        Text("После выключения Quadra образы можно изменить в её профиле.")
+                        Text("Quadra를 종료한 뒤에는 프로필에서 이미지를 변경할 수 있습니다.")
                     }
                 }
             },
@@ -209,39 +209,39 @@ internal fun EmulatorScreen(
                 if (running.profile.model.supportsLiveMedia) TextButton(
                     onClick = { diskPicker.launch(arrayOf("*/*")) },
                     enabled = !model.busy && running.profile.disks.size < running.profile.model.drives,
-                ) { Text("Импортировать") }
+                ) { Text("가져오기") }
             },
-            dismissButton = { TextButton(onClick = { dialog = null }) { Text("Готово") } },
+            dismissButton = { TextButton(onClick = { dialog = null }) { Text("완료") } },
         )
         MachineDialog.DISPLAY -> AlertDialog(
             onDismissRequest = { dialog = null },
-            title = { Text("Масштаб и мышь") },
+            title = { Text("배율 및 마우스") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    ChoiceButton("Масштаб", settings.scale, ScreenScale.entries, { it.label }) { value ->
+                    ChoiceButton("배율", settings.scale, ScreenScale.entries, { it.label }) { value ->
                         model.changeSettings { it.copy(scale = value) }
                     }
-                    ChoiceButton("Мышь", settings.mouse, MouseMode.entries, { it.label }) { value ->
+                    ChoiceButton("마우스", settings.mouse, MouseMode.entries, { it.label }) { value ->
                         model.changeSettings { it.copy(mouse = value) }
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { dialog = null }) { Text("Готово") } },
+            confirmButton = { TextButton(onClick = { dialog = null }) { Text("완료") } },
         )
         MachineDialog.RAM -> RamEditorDialog(running.profile.ram * 1024) { dialog = null }
         MachineDialog.RESTART, MachineDialog.STOP -> {
             val restart = dialog == MachineDialog.RESTART
             AlertDialog(
                 onDismissRequest = { dialog = null },
-                title = { Text(if (restart) "Перезапустить Macintosh?" else "Выключить Macintosh?") },
-                text = { Text("Сохраните открытые документы внутри Macintosh перед продолжением.") },
+                title = { Text(if (restart) "Macintosh를 재시작할까요?" else "Macintosh를 종료할까요?") },
+                text = { Text("계속하기 전에 Macintosh 안에서 열린 문서를 저장하세요.") },
                 confirmButton = {
                     TextButton(onClick = {
                         dialog = null
                         if (restart) model.restartMachine() else model.stopMachine(save = false)
-                    }) { Text(if (restart) "Перезапустить" else "Выключить") }
+                    }) { Text(if (restart) "재시작" else "종료") }
                 },
-                dismissButton = { TextButton(onClick = { dialog = null }) { Text("Отмена") } },
+                dismissButton = { TextButton(onClick = { dialog = null }) { Text("취소") } },
             )
         }
         null -> Unit

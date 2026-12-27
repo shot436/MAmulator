@@ -28,7 +28,7 @@ internal class DiskDownloadWorker(context: Context, params: WorkerParameters) : 
         val hash = inputData.getString("sha256").orEmpty()
         val expected = inputData.getLong("size", 0L)
         if (url == null || !sha256Pattern.matches(hash) || expected !in 1536..MAX_POWERMAC_IMAGE_SIZE) {
-            return@withContext failure("Некорректные данные загрузки.")
+            return@withContext failure("다운로드 데이터가 올바르지 않습니다.")
         }
 
         try {
@@ -37,10 +37,10 @@ internal class DiskDownloadWorker(context: Context, params: WorkerParameters) : 
         } catch (error: CancellationException) {
             throw error
         } catch (error: CatalogDownloadException) {
-            failure(error.message ?: "Образ отклонён.", error)
+            failure(error.message ?: "이미지가 거부되었습니다.", error)
         } catch (error: IOException) {
             if (runAttemptCount < 5) Result.retry()
-            else failure(error.message ?: "Не удалось скачать образ.", error)
+            else failure(error.message ?: "이미지를 다운로드하지 못했습니다.", error)
         }
     }
 
@@ -68,17 +68,17 @@ internal class DiskDownloadWorker(context: Context, params: WorkerParameters) : 
             transfer(url, expected, existing, epoch, partial, validator)
         }
         currentCoroutineContext().ensureActive()
-        if (partial.length() != expected) throw IOException("Архив передал только часть образа.")
+        if (partial.length() != expected) throw IOException("아카이브가 이미지의 일부만 전송했습니다.")
         if (partial.sha256() != hash) {
             CatalogFiles.current(epoch) { removePartial(partial, validator) }
-            throw CatalogDownloadException("SHA-256 скачанного образа не совпадает с манифестом.")
+            throw CatalogDownloadException("다운로드한 이미지의 SHA-256이 매니페스트와 다릅니다.")
         }
         currentCoroutineContext().ensureActive()
         CatalogFiles.current(epoch) {
             partial.replace(target)
             validator.delete()
         }
-        AppLog(applicationContext).write("Проверен SHA-256 образа из каталога")
+        AppLog(applicationContext).write("카탈로그 이미지 SHA-256 확인 완료")
     }
 
     private suspend fun transfer(
@@ -105,21 +105,21 @@ internal class DiskDownloadWorker(context: Context, params: WorkerParameters) : 
                 206 -> {
                     if (!matchesRange(response, existing, expected)) {
                         CatalogFiles.current(epoch) { removePartial(partial, validator) }
-                        throw IOException("Архив вернул неверный диапазон байтов.")
+                        throw IOException("아카이브가 잘못된 바이트 범위를 반환했습니다.")
                     }
                     existing
                 }
                 416 -> {
                     CatalogFiles.current(epoch) { removePartial(partial, validator) }
-                    throw IOException("Диапазон устарел. Загрузка начнётся заново.")
+                    throw IOException("범위가 만료되었습니다. 다운로드를 처음부터 다시 시작합니다.")
                 }
-                408, 425, 429, in 500..599 -> throw IOException("Архив временно недоступен (HTTP ${response.code}).")
-                else -> throw CatalogDownloadException("Архив отклонил загрузку (HTTP ${response.code}).")
+                408, 425, 429, in 500..599 -> throw IOException("아카이브를 일시적으로 사용할 수 없습니다(HTTP ${response.code}).")
+                else -> throw CatalogDownloadException("아카이브가 다운로드를 거부했습니다(HTTP ${response.code}).")
             }
-            val body = response.body ?: throw IOException("Архив вернул пустой файл.")
+            val body = response.body ?: throw IOException("아카이브가 빈 파일을 반환했습니다.")
             if (body.contentLength() > expected - offset) {
                 CatalogFiles.current(epoch) { removePartial(partial, validator) }
-                throw CatalogDownloadException("Размер файла превышает значение в манифесте.")
+                throw CatalogDownloadException("파일 크기가 매니페스트 값보다 큽니다.")
             }
 
             val file = CatalogFiles.current(epoch) {
@@ -148,7 +148,7 @@ internal class DiskDownloadWorker(context: Context, params: WorkerParameters) : 
                         currentCoroutineContext().ensureActive()
                         if (count == -1) break
                         written += count
-                        if (written > expected) throw CatalogDownloadException("Размер файла не совпадает с манифестом.")
+                        if (written > expected) throw CatalogDownloadException("파일 크기가 매니페스트와 다릅니다.")
                         output.write(buffer, 0, count)
                         val now = SystemClock.elapsedRealtime()
                         if (now - lastUpdate >= 250 || written == expected) {
@@ -176,7 +176,7 @@ internal class DiskDownloadWorker(context: Context, params: WorkerParameters) : 
     }
 
     private fun failure(message: String, error: Throwable? = null): Result {
-        AppLog(applicationContext).write("Ошибка загрузки образа", error)
+        AppLog(applicationContext).write("이미지 다운로드 오류", error)
         return Result.failure(workDataOf(DOWNLOAD_ERROR to message.take(500)))
     }
 

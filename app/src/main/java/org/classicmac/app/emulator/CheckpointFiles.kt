@@ -21,11 +21,11 @@ internal class CheckpointFiles(context: Context) {
     fun read(profile: MachineProfile): Checkpoint {
         return DataInputStream(file(profile).openRead().buffered()).use { input ->
             if (input.readUTF() != "ClassicMac/1" || input.readUTF() != identity(profile)) {
-                throw IOException("Изменились параметры машины или её образы.")
+                throw IOException("머신 설정이나 이미지가 변경되었습니다.")
             }
             val slots = List(MachineCore.MAX_DRIVES) { input.readUTF().ifEmpty { null } }
             val size = input.readInt()
-            if (size !in 1..(10 * 1024 * 1024)) throw IOException("Некорректный размер снимка.")
+            if (size !in 1..(10 * 1024 * 1024)) throw IOException("스냅샷 크기가 올바르지 않습니다.")
             Checkpoint(slots, ByteArray(size).also(input::readFully))
         }
     }
@@ -50,7 +50,7 @@ internal class CheckpointFiles(context: Context) {
     }
 
     private fun file(profile: MachineProfile): AtomicFile {
-        require(profile.id.matches(Regex("[0-9a-f-]{36}"))) { "Повреждён идентификатор машины." }
+        require(profile.id.matches(Regex("[0-9a-f-]{36}"))) { "머신 식별자가 손상되었습니다." }
         return AtomicFile(File(directory, "${profile.id}.state"))
     }
 

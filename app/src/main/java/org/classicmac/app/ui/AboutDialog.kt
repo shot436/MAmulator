@@ -34,10 +34,10 @@ import org.classicmac.app.data.AppLog
 internal const val REPO_URL = "https://github.com/PGGEMES/MAmulator"
 
 internal enum class AppDocument(val title: String) {
-    ABOUT("О приложении"),
+    ABOUT("앱 정보"),
     GPL("GNU GPL v2"),
-    NOTICE("Уведомления о лицензиях"),
-    LOG("Журнал приложения"),
+    NOTICE("라이선스 고지"),
+    LOG("앱 로그"),
     LOGCAT("Logcat"),
 }
 
@@ -47,8 +47,8 @@ private fun readLogcat(): String = runCatching {
     ).redirectErrorStream(true).start()
     val text = process.inputStream.bufferedReader().use { it.readText() }
     process.waitFor()
-    text.trim().ifEmpty { "Logcat пуст." }
-}.getOrElse { "Не удалось прочитать logcat: ${it.message}" }
+    text.trim().ifEmpty { "Logcat이 비어 있습니다." }
+}.getOrElse { "logcat을 읽을 수 없습니다: ${it.message}" }
 
 @Composable
 internal fun AboutDialog(page: AppDocument, log: AppLog, select: (AppDocument) -> Unit, close: () -> Unit) {
@@ -60,14 +60,14 @@ internal fun AboutDialog(page: AppDocument, log: AppLog, select: (AppDocument) -
         value = withContext(Dispatchers.IO) {
             runCatching {
                 when (page) {
-                    AppDocument.ABOUT -> "$name ${BuildConfig.VERSION_NAME}\nMini vMac 37.03 · Basilisk II\nЛицензия: GNU GPL v2\n$REPO_URL"
+                    AppDocument.ABOUT -> "$name ${BuildConfig.VERSION_NAME}\nMini vMac 37.03 · Basilisk II\n라이선스: GNU GPL v2\n$REPO_URL"
                     AppDocument.GPL -> assets.open("licenses/LICENSE").bufferedReader().use { it.readText() }
                     AppDocument.NOTICE -> assets.open("licenses/NOTICE").bufferedReader().use { it.readText() }
                     AppDocument.LOG -> log.file.takeIf { it.isFile }?.readLines()?.takeLast(80)?.joinToString("\n")
-                        ?: "В журнале пока нет записей."
+                        ?: "아직 로그 기록이 없습니다."
                     AppDocument.LOGCAT -> readLogcat()
                 }
-            }.getOrElse { "Не удалось прочитать документ." }
+            }.getOrElse { "문서를 읽을 수 없습니다." }
         }
     }
     val isLog = page == AppDocument.LOG || page == AppDocument.LOGCAT
@@ -91,20 +91,20 @@ internal fun AboutDialog(page: AppDocument, log: AppLog, select: (AppDocument) -
                     page == AppDocument.ABOUT -> {
                         TextButton(onClick = { uriHandler.openUri(REPO_URL) }) { Text("GitHub") }
                         TextButton(onClick = { select(AppDocument.GPL) }) { Text("GNU GPL v2") }
-                        TextButton(onClick = { select(AppDocument.NOTICE) }) { Text("Уведомления о лицензиях") }
-                        TextButton(onClick = { select(AppDocument.LOG) }) { Text("Журнал приложения") }
+                        TextButton(onClick = { select(AppDocument.NOTICE) }) { Text("라이선스 고지") }
+                        TextButton(onClick = { select(AppDocument.LOG) }) { Text("앱 로그") }
                         TextButton(onClick = { select(AppDocument.LOGCAT) }) { Text("Logcat") }
                     }
                     isLog -> Row {
-                        TextButton(onClick = { copyText(context, page.title, content) }) { Text("Копировать") }
-                        TextButton(onClick = { shareText(context, page.title, content) }) { Text("Поделиться") }
+                        TextButton(onClick = { copyText(context, page.title, content) }) { Text("복사") }
+                        TextButton(onClick = { shareText(context, page.title, content) }) { Text("공유") }
                     }
                 }
             }
         },
-        confirmButton = { TextButton(onClick = close) { Text("Закрыть") } },
+        confirmButton = { TextButton(onClick = close) { Text("닫기") } },
         dismissButton = {
-            if (page != AppDocument.ABOUT) TextButton(onClick = { select(AppDocument.ABOUT) }) { Text("Назад") }
+            if (page != AppDocument.ABOUT) TextButton(onClick = { select(AppDocument.ABOUT) }) { Text("뒤로") }
         },
     )
 }

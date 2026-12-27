@@ -116,7 +116,7 @@
     },
     {
       "id": "system-6-0-8",
-      "title": "System 6.0.8 · жёсткий диск",
+      "title": "System 6.0.8 · 하드 디스크",
       "systemVersion": "6.0.8",
       "type": "system",
       "format": "HFV",
@@ -130,13 +130,13 @@
       "source": "https://archive.org/details/system-6_202607",
       "tags": [
         "HFS",
-        "загрузочный"
+        "부팅"
       ],
       "minimumRamKiB": 1024
     },
     {
       "id": "system-7-0-1",
-      "title": "System 7.0.1 · жёсткий диск",
+      "title": "System 7.0.1 · 하드 디스크",
       "systemVersion": "7.0.1",
       "type": "system",
       "format": "HFV",
@@ -150,7 +150,7 @@
       "source": "https://archive.org/details/AppleMacintoshSystem701",
       "tags": [
         "HFS",
-        "загрузочный"
+        "부팅"
       ],
       "minimumRamKiB": 2048
     },
@@ -172,7 +172,7 @@
       "sha256": "735b0f5c557937f7177ef64b94d85b702074ef59d71f67c6a0c95c099d99e483",
       "source": "https://archive.org/details/mac_Paint_2",
       "tags": [
-        "графика",
+        "그래픽",
         "MFS"
       ]
     },
@@ -194,7 +194,7 @@
       "sha256": "94c4bddf64c5d474342326c0b999ac1cbac8efcf10d7432062707e4a97fa195d",
       "source": "https://archive.org/details/mac_Disk_Write_2",
       "tags": [
-        "текст",
+        "텍스트",
         "MFS"
       ]
     },
@@ -216,7 +216,7 @@
       "sha256": "57c6d47a1595ec3f2d3613f5a6bc0c6cb484309ef7895effb2432cb0a08cf23b",
       "source": "https://archive.org/details/mac_MacWrite",
       "tags": [
-        "текст",
+        "텍스트",
         "Disk Copy 4.2"
       ]
     },
@@ -236,12 +236,12 @@
       "source": "https://archive.org/details/GuidedTourofMacWriteMacPaint",
       "tags": [
         "MFS",
-        "обучение"
+        "튜토리얼"
       ]
     },
     {
       "id": "system-6-software",
-      "title": "System 6 Software · 11 программ",
+      "title": "System 6 Software · 프로그램 11개",
       "systemVersion": "6.0.8",
       "type": "application",
       "format": "800K",
@@ -255,12 +255,12 @@
       "source": "https://archive.org/details/system-6-software",
       "tags": [
         "HFS",
-        "коллекция"
+        "컬렉션"
       ]
     },
     {
       "id": "macos-8-0-install",
-      "title": "Mac OS 8.0 · установочный CD",
+      "title": "Mac OS 8.0 · 설치 CD",
       "systemVersion": "8.0",
       "type": "system",
       "format": "CD",
@@ -280,7 +280,7 @@
     },
     {
       "id": "macos-8-1-install",
-      "title": "Mac OS 8.1 · установочный CD",
+      "title": "Mac OS 8.1 · 설치 CD",
       "systemVersion": "8.1",
       "type": "system",
       "format": "CD",

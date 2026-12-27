@@ -79,12 +79,12 @@ internal class ClassicMacViewModel(application: Application) : AndroidViewModel(
         private set
 
     val profiles = preferences.profiles.catch { error ->
-        report("Не удалось прочитать профили.", error)
+        report("프로필을 읽지 못했습니다.", error)
         emit(emptyList())
     }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     val settings = preferences.settings.catch { error ->
-        report("Не удалось прочитать настройки.", error)
+        report("설정을 읽지 못했습니다.", error)
         emit(AppSettings())
     }.stateIn(viewModelScope, SharingStarted.Eagerly, AppSettings())
 
@@ -105,7 +105,7 @@ internal class ClassicMacViewModel(application: Application) : AndroidViewModel(
                 if (profile != null) runProfile(profile)
             } catch (error: Exception) {
                 if (error is CancellationException) throw error
-                report("Не удалось восстановить предыдущий сеанс.", error)
+                report("이전 세션을 복원하지 못했습니다.", error)
             } finally {
                 ready = true
             }
@@ -126,7 +126,7 @@ internal class ClassicMacViewModel(application: Application) : AndroidViewModel(
                             withContext(Dispatchers.IO) { playMacAudio() }
                         } catch (error: Exception) {
                             if (error is CancellationException) throw error
-                            report("Не удалось включить звук.", error)
+                            report("소리를 켜지 못했습니다.", error)
                         }
                     }
                 }
@@ -184,23 +184,23 @@ internal class ClassicMacViewModel(application: Application) : AndroidViewModel(
         if (!busy) editor = editor?.let(change)
     }
 
-    fun importRom(uri: Uri, expectedSha256: String) = perform("Не удалось импортировать ROM.") {
+    fun importRom(uri: Uri, expectedSha256: String) = perform("ROM을 가져오지 못했습니다.") {
         val draft = editor ?: return@perform
         val rom = withContext(Dispatchers.IO) { media.importRom(uri, expectedSha256) }
         editor = draft.copy(rom = rom)
     }
 
-    fun importDraftDisk(uri: Uri) = perform("Не удалось импортировать образ.") {
+    fun importDraftDisk(uri: Uri) = perform("이미지를 가져오지 못했습니다.") {
         val draft = editor ?: return@perform
-        require(draft.disks.size < draft.model.drives) { "Все дисководы заняты." }
+        require(draft.disks.size < draft.model.drives) { "모든 드라이브가 사용 중입니다." }
         val disk = withContext(Dispatchers.IO) { media.importDisk(uri, draft.model) }
         editor = draft.copy(disks = draft.disks + disk)
     }
 
-    fun createDraftHardDisk() = perform("Не удалось создать жёсткий диск.") {
+    fun createDraftHardDisk() = perform("하드 디스크를 만들지 못했습니다.") {
         val draft = editor ?: return@perform
-        require(draft.model.hasHardDrives) { "Выберите профиль Quadra или Power Mac." }
-        require(draft.disks.size < draft.model.drives) { "В профиле нет места для ещё одного диска." }
+        require(draft.model.hasHardDrives) { "Quadra 또는 Power Mac 프로필을 선택하세요." }
+        require(draft.disks.size < draft.model.drives) { "프로필에 디스크를 더 추가할 자리가 없습니다." }
         val disk = withContext(Dispatchers.IO) { media.createHardDisk(draft.model) }
         editor = draft.copy(disks = draft.disks + disk)
     }
@@ -213,11 +213,11 @@ internal class ClassicMacViewModel(application: Application) : AndroidViewModel(
         }
     }
 
-    fun saveDraft() = perform("Не удалось сохранить профиль.") {
+    fun saveDraft() = perform("프로필을 저장하지 못했습니다.") {
         val draft = editor ?: return@perform
-        require(draft.name.isNotBlank()) { "Введите название машины." }
-        require(draft.disks.size <= draft.model.drives) { "Уберите лишние образы из профиля." }
-        require(draft.disks.all { it.format.supports(draft.model) }) { "Уберите образы для других моделей." }
+        require(draft.name.isNotBlank()) { "머신 이름을 입력하세요." }
+        require(draft.disks.size <= draft.model.drives) { "프로필에서 초과된 이미지를 제거하세요." }
+        require(draft.disks.all { it.format.supports(draft.model) }) { "다른 모델용 이미지를 제거하세요." }
         val previous = profiles.value.find { it.id == draft.id }
         preferences.saveProfile(draft.copy(name = draft.name.trim()))
         editor = null
@@ -231,8 +231,8 @@ internal class ClassicMacViewModel(application: Application) : AndroidViewModel(
         refreshCheckpoints()
     }
 
-    fun deleteProfile(profile: MachineProfile) = perform("Не удалось удалить профиль.") {
-        require(running?.profile?.id != profile.id) { "Выключите машину перед удалением профиля." }
+    fun deleteProfile(profile: MachineProfile) = perform("프로필을 삭제하지 못했습니다.") {
+        require(running?.profile?.id != profile.id) { "프로필을 삭제하기 전에 머신을 종료하세요." }
         preferences.deleteProfile(profile.id)
         withContext(Dispatchers.IO) {
             emulator.discardCheckpoint(profile)
@@ -241,10 +241,10 @@ internal class ClassicMacViewModel(application: Application) : AndroidViewModel(
         refreshCheckpoints()
     }
 
-    fun runProfile(profile: MachineProfile, restore: Boolean = true) = perform("Не удалось запустить машину.") {
+    fun runProfile(profile: MachineProfile, restore: Boolean = true) = perform("머신을 시작하지 못했습니다.") {
         if (profile.model.needsRom && (profile.rom == null || profile.model !in profile.rom.models)) {
             editor = profile
-            report("Импортируйте подходящий ROM в профиль ${profile.name}.")
+            report("${profile.name} 프로필에 맞는 ROM을 가져오세요.")
             return@perform
         }
         if (running?.profile?.id == profile.id) {
@@ -259,13 +259,13 @@ internal class ClassicMacViewModel(application: Application) : AndroidViewModel(
         openMachine(profile, restore)
     }
 
-    fun restartMachine() = perform("Не удалось перезапустить машину.") {
+    fun restartMachine() = perform("머신을 재시작하지 못했습니다.") {
         val profile = running?.profile ?: return@perform
         closeMachine(save = false)
         openMachine(profile, restore = false)
     }
 
-    fun stopMachine(save: Boolean) = perform("Не удалось остановить машину.") {
+    fun stopMachine(save: Boolean) = perform("머신을 종료하지 못했습니다.") {
         closeMachine(save)
     }
 
@@ -275,7 +275,7 @@ internal class ClassicMacViewModel(application: Application) : AndroidViewModel(
         syncPause()
     }
 
-    fun setSpeed(speed: Speed) = perform("Не удалось изменить скорость.") {
+    fun setSpeed(speed: Speed) = perform("속도를 변경하지 못했습니다.") {
         val active = running ?: return@perform
         val updated = active.profile.copy(speed = speed)
         preferences.saveProfile(updated)
@@ -293,36 +293,36 @@ internal class ClassicMacViewModel(application: Application) : AndroidViewModel(
         syncPause()
     }
 
-    fun importActiveDisk(uri: Uri) = perform("Не удалось вставить образ.") {
+    fun importActiveDisk(uri: Uri) = perform("이미지를 넣지 못했습니다.") {
         val active = running ?: return@perform
         require(active.profile.model.supportsLiveMedia) { diskError(MachineCore.DISK_SHUTDOWN_REQUIRED) }
         require(active.profile.disks.size < active.profile.model.drives) {
-            "Уберите один из образов из машины перед импортом."
+            "가져오기 전에 머신에서 이미지 하나를 제거하세요."
         }
         val disk = withContext(Dispatchers.IO) { media.importDisk(uri, active.profile.model) }
         addDisk(active.profile, disk)
     }
 
-    fun ejectDisk(slot: Int) = perform("Не удалось извлечь диск.") {
+    fun ejectDisk(slot: Int) = perform("디스크를 꺼내지 못했습니다.") {
         val active = running ?: return@perform
         val disk = active.slots.getOrNull(slot) ?: return@perform
         withContext(Dispatchers.IO) {
-            check(MachineCore.ejectDisk(slot)) { "Образ не удалось извлечь." }
+            check(MachineCore.ejectDisk(slot)) { "이미지를 꺼내지 못했습니다." }
         }
         // The configured boot media stay available for reinsertion and restart.
         running = active.copy(slots = emulator.mounted(active.profile))
-        log.write("Извлечён образ ${disk.format.label}")
+        log.write("이미지 꺼냄: ${disk.format.label}")
     }
 
-    fun reinsertDisk(disk: DiskRef) = perform("Не удалось вставить диск.") {
+    fun reinsertDisk(disk: DiskRef) = perform("디스크를 넣지 못했습니다.") {
         val active = running ?: return@perform
         withContext(Dispatchers.IO) { emulator.mount(disk) }
         running = active.copy(slots = emulator.mounted(active.profile))
     }
 
-    fun forgetDisk(disk: DiskRef) = perform("Не удалось убрать образ из профиля.") {
+    fun forgetDisk(disk: DiskRef) = perform("프로필에서 이미지를 제거하지 못했습니다.") {
         val active = running ?: return@perform
-        require(disk !in emulator.mounted(active.profile)) { "Сначала извлеките диск." }
+        require(disk !in emulator.mounted(active.profile)) { "먼저 디스크를 꺼내세요." }
         val updated = active.profile.copy(disks = active.profile.disks - disk)
         preferences.saveProfile(updated)
         running = active.copy(profile = updated)
@@ -347,10 +347,10 @@ internal class ClassicMacViewModel(application: Application) : AndroidViewModel(
                 if (error is CancellationException) throw error
                 catalogState = catalogState.copy(
                     loading = false,
-                    notice = if (catalogState.entries.isNotEmpty()) "Манифест недоступен. Показан сохранённый каталог."
-                    else "Не удалось прочитать каталог.",
+                    notice = if (catalogState.entries.isNotEmpty()) "매니페스트를 사용할 수 없습니다. 저장된 카탈로그를 표시합니다."
+                    else "카탈로그를 읽지 못했습니다.",
                 )
-                log.write("Ошибка манифеста", error)
+                log.write("매니페스트 오류", error)
             }
         }
     }
@@ -359,31 +359,31 @@ internal class ClassicMacViewModel(application: Application) : AndroidViewModel(
         val url = text.trim()
         val parsed = url.takeIf { it.length <= 2000 }?.toHttpUrlOrNull()?.takeIf(::isHttps)
         if (url.isNotEmpty() && parsed == null) {
-            report("Укажите HTTPS-адрес манифеста.")
+            report("HTTPS 매니페스트 주소를 입력하세요.")
             return
         }
         changeSettings { it.copy(manifestUrl = parsed?.toString().orEmpty()) }
     }
 
-    fun clearCatalogCache() = perform("Не удалось очистить кэш.") {
+    fun clearCatalogCache() = perform("캐시를 지우지 못했습니다.") {
         catalogJob?.cancel()
         withContext(Dispatchers.IO) { catalog.clear() }
         catalogState = CatalogState()
-        report("Кэш каталога очищен.")
+        report("카탈로그 캐시를 지웠습니다.")
     }
 
     fun downloadCatalogImage(entry: CatalogEntry) {
         try {
             catalog.enqueue(entry)
         } catch (error: Exception) {
-            report("Не удалось запустить скачивание.", error)
+            report("다운로드를 시작하지 못했습니다.", error)
         }
     }
 
     fun useCatalogImage(entry: CatalogEntry, profile: MachineProfile? = null) =
-        perform("Не удалось использовать образ.") {
+        perform("이미지를 사용하지 못했습니다.") {
             val current = profile?.let { selected -> preferences.profiles.first().find { it.id == selected.id } }
-            if (profile != null) require(current != null && entry.supports(current)) { "Выберите совместимую машину." }
+            if (profile != null) require(current != null && entry.supports(current)) { "호환되는 머신을 선택하세요." }
             val disk = withContext(Dispatchers.IO) {
                 catalog.useImage(entry) { media.copyCatalogDisk(it, entry.title, entry.format) }
             }
@@ -407,7 +407,7 @@ internal class ClassicMacViewModel(application: Application) : AndroidViewModel(
                 preferences.updateSettings(change)
             } catch (error: Exception) {
                 if (error is CancellationException) throw error
-                report("Не удалось сохранить настройки.", error)
+                report("설정을 저장하지 못했습니다.", error)
             }
         }
     }
@@ -439,8 +439,8 @@ internal class ClassicMacViewModel(application: Application) : AndroidViewModel(
         nativePaused = true
         syncPause()
         preferences.setActiveProfile(profile.id)
-        if (result.stateRejected) report("Снимок не восстановился. Машина загружена заново.")
-        log.write("Запущен ${profile.model.label}")
+        if (result.stateRejected) report("스냅샷을 복원하지 못했습니다. 머신을 새로 부팅했습니다.")
+        log.write("시작됨: ${profile.model.label}")
     }
 
     private suspend fun closeMachine(save: Boolean) {
@@ -472,7 +472,7 @@ internal class ClassicMacViewModel(application: Application) : AndroidViewModel(
             true
         } catch (error: Exception) {
             if (error is CancellationException) throw error
-            report("Не удалось сохранить снимок машины.", error)
+            report("머신 스냅샷을 저장하지 못했습니다.", error)
             false
         } finally {
             checkpointing = false
@@ -503,8 +503,8 @@ internal class ClassicMacViewModel(application: Application) : AndroidViewModel(
         val updated = current.copy(disks = current.disks + disk)
         var slot = -1
         try {
-            require(current.disks.size < current.model.drives) { "В профиле нет свободного дисковода." }
-            require(disk.format.supports(current.model)) { "Этот образ предназначен для другой модели." }
+            require(current.disks.size < current.model.drives) { "프로필에 빈 드라이브가 없습니다." }
+            require(disk.format.supports(current.model)) { "이 이미지는 다른 모델용입니다." }
             if (active != null) {
                 check(current.model.supportsLiveMedia) { diskError(MachineCore.DISK_SHUTDOWN_REQUIRED) }
                 slot = withContext(Dispatchers.IO) { emulator.mount(disk) }

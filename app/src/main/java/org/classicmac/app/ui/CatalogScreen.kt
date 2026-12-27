@@ -83,7 +83,7 @@ internal fun CatalogScreen(manifestUrl: String, profiles: List<MachineProfile>, 
                 query,
                 onValueChange = { query = it },
                 modifier = Modifier.weight(1f),
-                placeholder = { Text("Поиск образов") },
+                placeholder = { Text("이미지 검색") },
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                 singleLine = true,
             )
@@ -91,17 +91,17 @@ internal fun CatalogScreen(manifestUrl: String, profiles: List<MachineProfile>, 
                 TextButton(
                     onClick = { model.refreshCatalog(manifestUrl) },
                     enabled = !state.loading,
-                ) { Text("Обновить") }
+                ) { Text("새로고침") }
             }
         }
         Row(
             Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            FilterDropdown("Версия", selectedVersion, versions, { it }) { system = it }
-            FilterDropdown("Модель", machine, MacModel.entries.toList(), { it.label }) { machine = it }
-            FilterDropdown("Тип", type, CatalogType.entries.toList(), { it.label }) { type = it }
-            FilterDropdown("Формат", format, DiskFormat.entries.toList(), { it.label }) { format = it }
+            FilterDropdown("버전", selectedVersion, versions, { it }) { system = it }
+            FilterDropdown("모델", machine, MacModel.entries.toList(), { it.label }) { machine = it }
+            FilterDropdown("종류", type, CatalogType.entries.toList(), { it.label }) { type = it }
+            FilterDropdown("형식", format, DiskFormat.entries.toList(), { it.label }) { format = it }
         }
         if (state.loading || model.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
         state.notice?.let {
@@ -114,7 +114,7 @@ internal fun CatalogScreen(manifestUrl: String, profiles: List<MachineProfile>, 
         }
         if (matching.isEmpty() && !state.loading) {
             Box(Modifier.fillMaxSize().padding(20.dp), contentAlignment = Alignment.Center) {
-                Text(if (state.entries.isEmpty()) "В каталоге пока нет записей." else "По этим фильтрам ничего не найдено.")
+                Text(if (state.entries.isEmpty()) "카탈로그에 아직 항목이 없습니다." else "이 필터에 맞는 항목이 없습니다.")
             }
         }
         LazyColumn(
@@ -133,7 +133,7 @@ internal fun CatalogScreen(manifestUrl: String, profiles: List<MachineProfile>, 
         }
         AlertDialog(
             onDismissRequest = { use = null },
-            title = { Text("Использовать образ") },
+            title = { Text("이미지 사용") },
             text = {
                 Column(Modifier.heightIn(max = 280.dp).verticalScroll(rememberScrollState())) {
                     Text(entry.title, style = MaterialTheme.typography.bodyMedium)
@@ -142,12 +142,12 @@ internal fun CatalogScreen(manifestUrl: String, profiles: List<MachineProfile>, 
                             use = null
                             model.useCatalogImage(entry, profile)
                         }) {
-                            val verb = if (model.running?.profile?.id == profile.id) "Вставить" else "Добавить"
-                            Text("$verb в ${profile.name}")
+                            val verb = if (model.running?.profile?.id == profile.id) "넣기" else "추가"
+                            Text("${profile.name}에 $verb")
                         }
                     }
                     if (compatible.isEmpty()) {
-                        Text("Подходящих профилей со свободным дисководом нет.")
+                        Text("드라이브가 비어 있는 호환 프로필이 없습니다.")
                     }
                 }
             },
@@ -155,9 +155,9 @@ internal fun CatalogScreen(manifestUrl: String, profiles: List<MachineProfile>, 
                 Button(onClick = {
                     use = null
                     model.useCatalogImage(entry)
-                }) { Text("Новая машина") }
+                }) { Text("새 머신") }
             },
-            dismissButton = { TextButton(onClick = { use = null }) { Text("Отмена") } },
+            dismissButton = { TextButton(onClick = { use = null }) { Text("취소") } },
         )
     }
 }
@@ -181,7 +181,7 @@ private fun <T> FilterDropdown(
         )
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             DropdownMenuItem(
-                text = { Text("Все") },
+                text = { Text("전체") },
                 onClick = { open = false; onChoose(null) },
                 enabled = selected != null,
             )
@@ -225,14 +225,14 @@ private fun CatalogCard(entry: CatalogEntry, model: ClassicMacViewModel, use: ()
                 LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
                 Text(
                     when (work.state) {
-                        WorkInfo.State.RUNNING -> "Скачано ${(100 * progress).toInt()}%"
-                        else -> "Загрузка в очереди"
+                        WorkInfo.State.RUNNING -> "다운로드 ${(100 * progress).toInt()}%"
+                        else -> "다운로드 대기 중"
                     },
                     style = MaterialTheme.typography.bodySmall,
                 )
             } else if (!downloaded && work?.state == WorkInfo.State.FAILED) {
                 Text(
-                    work.outputData.getString(DOWNLOAD_ERROR) ?: "Загрузка не удалась.",
+                    work.outputData.getString(DOWNLOAD_ERROR) ?: "다운로드에 실패했습니다.",
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall,
                 )
@@ -240,15 +240,15 @@ private fun CatalogCard(entry: CatalogEntry, model: ClassicMacViewModel, use: ()
 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 when {
-                    downloaded -> Button(onClick = use, enabled = !model.busy) { Text("Использовать") }
-                    active -> TextButton(onClick = { model.catalog.cancel(entry) }) { Text("Отменить") }
+                    downloaded -> Button(onClick = use, enabled = !model.busy) { Text("사용") }
+                    active -> TextButton(onClick = { model.catalog.cancel(entry) }) { Text("취소") }
                     entry.available -> Button(onClick = { model.downloadCatalogImage(entry) }, enabled = !model.busy) {
-                        Text(if (work?.state == WorkInfo.State.FAILED) "Повторить" else "Скачать")
+                        Text(if (work?.state == WorkInfo.State.FAILED) "다시 시도" else "다운로드")
                     }
-                    else -> Text("URL или SHA-256 уточняются", style = MaterialTheme.typography.bodySmall)
+                    else -> Text("URL 또는 SHA-256 확인 중", style = MaterialTheme.typography.bodySmall)
                 }
                 if (downloaded) Text(
-                    "Скачан",
+                    "다운로드됨",
                     Modifier.padding(start = 12.dp),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary,
@@ -258,7 +258,7 @@ private fun CatalogCard(entry: CatalogEntry, model: ClassicMacViewModel, use: ()
                     try {
                         handler.openUri(entry.source)
                     } catch (error: IllegalArgumentException) {
-                        model.showError("Не удалось открыть страницу источника.", error)
+                        model.showError("원본 페이지를 열 수 없습니다.", error)
                     }
                 }) { Text(archive) }
             }
@@ -267,5 +267,5 @@ private fun CatalogCard(entry: CatalogEntry, model: ClassicMacViewModel, use: ()
 }
 
 private fun imageSize(bytes: Long): String =
-    if (bytes < 1024 * 1024) "${bytes / 1024} КиБ"
-    else "%.1f МиБ".format(java.util.Locale.getDefault(), bytes / (1024.0 * 1024))
+    if (bytes < 1024 * 1024) "${bytes / 1024} KiB"
+    else "%.1f MiB".format(java.util.Locale.getDefault(), bytes / (1024.0 * 1024))

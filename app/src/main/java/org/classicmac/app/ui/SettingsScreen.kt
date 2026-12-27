@@ -47,57 +47,57 @@ internal fun SettingsScreen(settings: AppSettings, model: ClassicMacViewModel) {
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        SettingsSection("Внешний вид") {
-            ChoiceField("Тема", settings.theme, ThemeChoice.entries, { it.label }) { value ->
+        SettingsSection("화면") {
+            ChoiceField("테마", settings.theme, ThemeChoice.entries, { it.label }) { value ->
                 model.changeSettings { it.copy(theme = value) }
             }
             if (android.os.Build.VERSION.SDK_INT >= 31) {
-                SettingToggle("Динамические цвета", settings.dynamicColor) { value ->
+                SettingToggle("다이내믹 컬러", settings.dynamicColor) { value ->
                     model.changeSettings { it.copy(dynamicColor = value) }
                 }
             }
-            SettingToggle("Сглаживание пикселей", settings.linearFilter) { value ->
+            SettingToggle("픽셀 스무딩", settings.linearFilter) { value ->
                 model.changeSettings { it.copy(linearFilter = value) }
             }
         }
 
-        SettingsSection("Эмулятор") {
-            ChoiceField("Масштаб", settings.scale, ScreenScale.entries, { it.label }) { value ->
+        SettingsSection("에뮬레이터") {
+            ChoiceField("배율", settings.scale, ScreenScale.entries, { it.label }) { value ->
                 model.changeSettings { it.copy(scale = value) }
             }
-            ChoiceField("Мышь", settings.mouse, MouseMode.entries, { it.label }) { value ->
+            ChoiceField("마우스", settings.mouse, MouseMode.entries, { it.label }) { value ->
                 model.changeSettings { it.copy(mouse = value) }
             }
-            SettingToggle("Клавиши громкости для мыши", settings.volumeKeysMouse) { value ->
+            SettingToggle("볼륨 버튼을 마우스로 사용", settings.volumeKeysMouse) { value ->
                 model.changeSettings { it.copy(volumeKeysMouse = value) }
             }
-            SettingToggle("Звук", settings.sound) { value ->
+            SettingToggle("소리", settings.sound) { value ->
                 model.changeSettings { it.copy(sound = value) }
             }
         }
 
-        SettingsSection("Каталог образов") {
+        SettingsSection("이미지 카탈로그") {
             OutlinedTextField(
                 value = url,
                 onValueChange = { url = it.take(2000) },
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("URL манифеста") },
-                supportingText = { Text("Оставьте пустым для встроенного каталога.") },
+                label = { Text("매니페스트 URL") },
+                supportingText = { Text("비워 두면 내장 카탈로그를 사용합니다.") },
                 singleLine = true,
             )
             FilledTonalButton(
                 onClick = { model.setManifestUrl(url) },
                 enabled = url.trim() != settings.manifestUrl,
                 modifier = Modifier.fillMaxWidth(),
-            ) { Text("Сохранить URL") }
+            ) { Text("URL 저장") }
             OutlinedButton(
                 onClick = { confirmClear = true },
                 enabled = !model.busy,
                 modifier = Modifier.fillMaxWidth(),
-            ) { Text("Очистить кэш каталога") }
+            ) { Text("카탈로그 캐시 지우기") }
         }
 
-        SettingsSection("О приложении") {
+        SettingsSection("앱 정보") {
             Text(
                 "MAmulator ${BuildConfig.VERSION_NAME}",
                 style = MaterialTheme.typography.bodyLarge,
@@ -110,7 +110,7 @@ internal fun SettingsScreen(settings: AppSettings, model: ClassicMacViewModel) {
             FilledTonalButton(
                 onClick = { document = AppDocument.ABOUT },
                 modifier = Modifier.fillMaxWidth(),
-            ) { Text("Лицензии и журналы") }
+            ) { Text("라이선스 및 로그") }
             OutlinedButton(
                 onClick = { document = AppDocument.LOGCAT },
                 modifier = Modifier.fillMaxWidth(),
@@ -126,15 +126,15 @@ internal fun SettingsScreen(settings: AppSettings, model: ClassicMacViewModel) {
     if (confirmClear) {
         AlertDialog(
             onDismissRequest = { confirmClear = false },
-            title = { Text("Очистить кэш каталога?") },
-            text = { Text("Скачанные образы и сохранённые манифесты будут удалены из кэша.") },
+            title = { Text("카탈로그 캐시를 지울까요?") },
+            text = { Text("다운로드한 이미지와 저장된 매니페스트가 캐시에서 삭제됩니다.") },
             confirmButton = {
                 TextButton(onClick = {
                     confirmClear = false
                     model.clearCatalogCache()
-                }) { Text("Очистить") }
+                }) { Text("지우기") }
             },
-            dismissButton = { TextButton(onClick = { confirmClear = false }) { Text("Отмена") } },
+            dismissButton = { TextButton(onClick = { confirmClear = false }) { Text("취소") } },
         )
     }
 }

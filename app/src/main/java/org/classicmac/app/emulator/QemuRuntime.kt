@@ -12,7 +12,7 @@ internal class QemuRuntime(private val context: Context) {
 
     /** Copies the firmware out of the APK when the packaged version differs; returns its directory. */
     fun prepare(): File {
-        check(available()) { "В этой сборке нет QEMU. Соберите APK через CI с шагом «Build QEMU»." }
+        check(available()) { "이 빌드에는 QEMU가 없습니다. 'Build QEMU' 단계가 있는 CI에서 APK를 빌드하세요." }
         val target = File(context.filesDir, ASSET_DIR).apply { mkdirs() }
         val marker = File(target, "VERSION")
         val version = context.assets.open("$ASSET_DIR/VERSION").bufferedReader().use { it.readText().trim() }
@@ -23,7 +23,7 @@ internal class QemuRuntime(private val context: Context) {
                 context.assets.open("$ASSET_DIR/$name").use { input ->
                     temporary.outputStream().use { input.copyTo(it) }
                 }
-                check(temporary.renameTo(File(target, name))) { "Не удалось распаковать прошивку QEMU." }
+                check(temporary.renameTo(File(target, name))) { "QEMU 펌웨어의 압축을 풀지 못했습니다." }
             }
             marker.writeText(version)
         }

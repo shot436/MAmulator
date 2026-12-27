@@ -24,25 +24,25 @@ internal class MacSession(context: Context, private val media: MediaFiles, priva
     /** Why a machine stopped on its own, when the core left an explanation (QEMU log). */
     fun stopReason(profile: MachineProfile): String? =
         if (profile.model == org.classicmac.app.data.MacModel.POWERMAC_QEMU)
-            qemu.logTail()?.let { "QEMU остановился:\n$it" }
+            qemu.logTail()?.let { "QEMU가 중지되었습니다:\n$it" }
         else null
 
     fun discardCheckpoint(profile: MachineProfile) = checkpoints.clear(profile)
 
     fun start(profile: MachineProfile, restore: Boolean, sound: Boolean): BootResult {
         require(!profile.model.requiresArm64 || org.classicmac.app.data.deviceSupportsArm64()) {
-            "${profile.model.label} требует 64-битное устройство (arm64-v8a)."
+            "${profile.model.label}: 64비트 기기(arm64-v8a)가 필요합니다."
         }
         val rom = if (profile.model.needsRom) {
-            requireNotNull(profile.rom) { "Импортируйте ROM для ${profile.model.label}." }
+            requireNotNull(profile.rom) { "${profile.model.label}용 ROM을 가져오세요." }
         } else null
         require(rom == null || profile.model in rom.models) {
-            "Этот ROM подходит для ${rom?.models?.joinToString { it.label }}."
+            "이 ROM은 ${rom?.models?.joinToString { it.label }}에 적합합니다."
         }
         require(profile.ram in profile.model.memory && profile.disks.size <= profile.model.drives) {
-            "Проверьте объём памяти и количество дискет в профиле."
+            "프로필의 메모리 용량과 디스크 개수를 확인하세요."
         }
-        require(profile.disks.all { it.format.supports(profile.model) }) { "В профиле есть образ для другой модели." }
+        require(profile.disks.all { it.format.supports(profile.model) }) { "프로필에 다른 모델용 이미지가 있습니다." }
         // QEMU takes a directory with its firmware instead of a ROM file.
         val romFile = if (rom != null) media.verifyRom(rom) else qemu.prepare()
         if (rom == null) qemu.writeOptions(profile.qemuThreads.arg, profile.qemuCacheMib)
@@ -55,13 +55,13 @@ internal class MacSession(context: Context, private val media: MediaFiles, priva
                 checkpoint.slots.forEachIndexed { slot, file ->
                     if (file != null) mount(mediaByName.getValue(file), slot)
                 }
-                check(MachineCore.restoreState(checkpoint.state)) { "Снимок несовместим с текущими образами или сборкой." }
+                check(MachineCore.restoreState(checkpoint.state)) { "스냅샷이 현재 이미지나 빌드와 호환되지 않습니다." }
                 return BootResult(mounted(profile), MachineCore.frameFormat(), false)
             } catch (error: Exception) {
                 MachineCore.stop()
                 checkpoints.clear(profile)
                 rejected = true
-                log.write("Снимок машины отклонён", error)
+                log.write("머신 스냅샷 거부됨", error)
             }
         }
         startCore(profile, romFile, sound)
@@ -89,7 +89,7 @@ internal class MacSession(context: Context, private val media: MediaFiles, priva
     }
 
     fun checkpoint(profile: MachineProfile) {
-        val state = checkNotNull(MachineCore.saveState()) { "Не удалось получить снимок машины." }
+        val state = checkNotNull(MachineCore.saveState()) { "머신 스냅샷을 만들지 못했습니다." }
         checkpoints.save(profile, MachineCore.mountedDisks(), state)
     }
 
@@ -103,20 +103,20 @@ internal class MacSession(context: Context, private val media: MediaFiles, priva
     private fun checkStart(result: Int) {
         check(result == MachineCore.OK) {
             when (result) {
-                MachineCore.ROM_MISSING -> "ROM не найден. Импортируйте его в профиле."
-                MachineCore.ROM_INVALID -> "Ядро отклонило ROM для выбранной модели."
-                MachineCore.UNSUPPORTED -> "Эта модель и объём памяти недоступны."
-                MachineCore.BUSY -> "Другая машина ещё запущена."
-                else -> "Не удалось запустить ядро эмулятора."
+                MachineCore.ROM_MISSING -> "ROM을 찾을 수 없습니다. 프로필에서 가져오세요."
+                MachineCore.ROM_INVALID -> "커널이 선택한 모델용 ROM을 거부했습니다."
+                MachineCore.UNSUPPORTED -> "이 모델과 메모리 용량은 지원되지 않습니다."
+                MachineCore.BUSY -> "다른 머신이 아직 실행 중입니다."
+                else -> "에뮬레이터 커널을 시작하지 못했습니다."
             }
         }
     }
 }
 
 internal fun diskError(error: Int): String = when (error) {
-    MachineCore.DISK_FULL -> "Все дисководы заняты."
-    MachineCore.DISK_INVALID -> "Ядро эмулятора не распознало образ."
-    MachineCore.DISK_SHUTDOWN_REQUIRED -> "Выключите машину и добавьте образ в её профиль."
-    MachineCore.DISK_IN_USE -> "Этот образ уже вставлен."
-    else -> "Не удалось открыть образ диска."
+    MachineCore.DISK_FULL -> "모든 드라이브가 사용 중입니다."
+    MachineCore.DISK_INVALID -> "에뮬레이터 커널이 이미지를 인식하지 못했습니다."
+    MachineCore.DISK_SHUTDOWN_REQUIRED -> "머신을 종료하고 프로필에 이미지를 추가하세요."
+    MachineCore.DISK_IN_USE -> "이미 넣은 이미지입니다."
+    else -> "디스크 이미지를 열지 못했습니다."
 }
