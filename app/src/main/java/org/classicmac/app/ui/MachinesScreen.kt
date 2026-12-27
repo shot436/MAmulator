@@ -266,7 +266,7 @@ internal fun MachineEditor(profile: MachineProfile, model: ClassicMacViewModel) 
             ) { Text("이미지 가져오기") }
             if (profile.model == MacModel.POWERMAC) {
                 Text(
-                    "SheepShaver: PPC ROM(‘Mac OS ROM’, 보통 4 MiB 또는 CHRP-BOOT)과 64비트 기기가 필요합니다. " +
+                    "SheepShaver: PPC ROM(‘Mac OS ROM’, 보통 4 MB 또는 CHRP-BOOT)과 64비트 기기가 필요합니다. " +
                         "Mac OS 9.0–9.0.4를 지원하며 9.1+는 실행되지 않습니다. 설치하려면 .iso CD 이미지를 목록 맨 위에 넣으세요.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -286,7 +286,7 @@ internal fun MachineEditor(profile: MachineProfile, model: ClassicMacViewModel) 
                     onClick = model::createDraftHardDisk,
                     enabled = !model.busy && profile.disks.size < profile.model.drives,
                     modifier = Modifier.fillMaxWidth(),
-                ) { Text(if (profile.model.isPowerPc) "하드 디스크 만들기 · 2 GiB" else "하드 디스크 만들기 · 256 MiB") }
+                ) { Text(if (profile.model.isPowerPc) "하드 디스크 만들기 · 2 GB" else "하드 디스크 만들기 · 256 MB") }
                 if (profile.disks.any { it.format == DiskFormat.CD }) {
                     Text(
                         "설치하려면 CD를 맨 위로 옮기세요.",
@@ -299,7 +299,7 @@ internal fun MachineEditor(profile: MachineProfile, model: ClassicMacViewModel) 
     }
 }
 
-internal fun memoryLabel(kib: Int): String = if (kib < 1024) "$kib KiB" else "${kib / 1024} MiB"
+internal fun memoryLabel(kib: Int): String = if (kib < 1024) "$kib KB" else "${kib / 1024} MB"
 
 @Composable
 internal fun <T> ChoiceField(

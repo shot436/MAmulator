@@ -87,7 +87,7 @@ class MediaFiles(private val context: Context) {
     fun createHardDisk(model: MacModel = MacModel.QUADRA): DiskRef {
         disks.mkdirs()
         val mib = if (model.isPowerPc) POWERMAC_DISK_MIB else EMPTY_DISK_MIB
-        val disk = DiskRef("${UUID.randomUUID()}.hfv", "하드 디스크 · $mib MiB", DiskFormat.HARD_DISK)
+        val disk = DiskRef("${UUID.randomUUID()}.hfv", "하드 디스크 · $mib MB", DiskFormat.HARD_DISK)
         val temp = File.createTempFile("disk-", ".tmp", disks)
         try {
             RandomAccessFile(temp, "rw").use { it.setLength(mib * 1024 * 1024) }
@@ -173,7 +173,7 @@ private fun isPowerMacRom(data: ByteArray): Boolean {
 internal fun romModels(data: ByteArray): List<MacModel> {
     if (isPowerMacRom(data)) return listOf(MacModel.POWERMAC)
     require(data.size in setOf(65536, 131072, 262144, QUADRA_ROM_SIZE)) {
-        "지원되는 ROM: 64, 128, 256 KiB, 1 MiB 및 PPC ROM(4 MiB 또는 CHRP-BOOT)."
+        "지원되는 ROM: 64, 128, 256 KB, 1 MB 및 PPC ROM(4 MB 또는 CHRP-BOOT)."
     }
     val buffer = ByteBuffer.wrap(data)
     val checksum = buffer.int.toLong() and 0xffff_ffffL

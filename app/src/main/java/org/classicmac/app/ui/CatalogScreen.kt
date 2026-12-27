@@ -267,5 +267,5 @@ private fun CatalogCard(entry: CatalogEntry, model: ClassicMacViewModel, use: ()
 }
 
 private fun imageSize(bytes: Long): String =
-    if (bytes < 1024 * 1024) "${bytes / 1024} KiB"
-    else "%.1f MiB".format(java.util.Locale.getDefault(), bytes / (1024.0 * 1024))
+    if (bytes < 1024 * 1024) "${bytes / 1024} KB"
+    else "%.1f MB".format(java.util.Locale.getDefault(), bytes / (1024.0 * 1024))

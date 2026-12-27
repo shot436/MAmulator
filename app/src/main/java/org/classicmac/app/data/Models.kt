@@ -101,7 +101,7 @@ enum class QemuThreads(val label: String, val arg: String?) {
 
 val QEMU_CACHE_CHOICES_MIB = listOf(0, 128, 256, 512, 1024, 2048)
 
-fun qemuCacheLabel(mib: Int): String = if (mib == 0) "QEMU 기본값" else "$mib MiB"
+fun qemuCacheLabel(mib: Int): String = if (mib == 0) "QEMU 기본값" else "$mib MB"
 
 @Serializable
 enum class ThemeChoice(val label: String) {
